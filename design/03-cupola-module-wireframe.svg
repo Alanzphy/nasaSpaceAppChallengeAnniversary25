@@ -1,0 +1,156 @@
+<svg width="1440" height="900" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="spaceGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0e27;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a1f3a;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#spaceGradient)"/>
+
+  <!-- Navigation Bar (simplified) -->
+  <rect x="0" y="0" width="1440" height="60" fill="#0a0e27" opacity="0.95"/>
+  <text x="60" y="40" font-family="Arial, sans-serif" font-size="16" fill="#ffffff">← Back</text>
+  <text x="720" y="40" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">
+    Cupola Vision 360°
+  </text>
+
+  <!-- Info Button -->
+  <circle cx="1360" cy="30" r="20" fill="none" stroke="#4A90E2" stroke-width="2"/>
+  <text x="1360" y="38" font-family="Arial, sans-serif" font-size="16" fill="#4A90E2" text-anchor="middle">i</text>
+
+  <!-- Main 360 Viewer Area -->
+  <g id="viewer-area">
+    <!-- Viewer container -->
+    <rect x="120" y="100" width="1200" height="650" fill="#1a2332" rx="12" stroke="#2d3748" stroke-width="2"/>
+
+    <!-- Earth 360 view placeholder -->
+    <circle cx="720" cy="425" r="250" fill="url(#earthView)"/>
+    <defs>
+      <radialGradient id="earthView">
+        <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+        <stop offset="50%" style="stop-color:#1e40af;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#1e3a8a;stop-opacity:1" />
+      </radialGradient>
+    </defs>
+
+    <!-- Cloud overlay effect -->
+    <ellipse cx="650" cy="380" rx="60" ry="40" fill="#ffffff" opacity="0.3"/>
+    <ellipse cx="780" cy="450" rx="80" ry="50" fill="#ffffff" opacity="0.25"/>
+
+    <!-- Crosshair/focus indicator -->
+    <circle cx="720" cy="425" r="30" fill="none" stroke="#4A90E2" stroke-width="2" opacity="0.6"/>
+    <line x1="720" y1="410" x2="720" y2="395" stroke="#4A90E2" stroke-width="2" opacity="0.6"/>
+    <line x1="720" y1="440" x2="720" y2="455" stroke="#4A90E2" stroke-width="2" opacity="0.6"/>
+    <line x1="705" y1="425" x2="690" y2="425" stroke="#4A90E2" stroke-width="2" opacity="0.6"/>
+    <line x1="735" y1="425" x2="750" y2="425" stroke="#4A90E2" stroke-width="2" opacity="0.6"/>
+
+    <!-- Info overlay card -->
+    <g id="info-card">
+      <rect x="900" y="150" width="380" height="220" fill="#0a0e27" opacity="0.9" rx="8"/>
+      <text x="920" y="180" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#4A90E2">
+        📍 Current View
+      </text>
+      <text x="920" y="210" font-family="Arial, sans-serif" font-size="14" fill="#ffffff">
+        Pacific Ocean
+      </text>
+      <text x="920" y="235" font-family="Arial, sans-serif" font-size="12" fill="#94A3B8">
+        Coordinates: 15.5°N, 145.2°W
+      </text>
+
+      <line x1="920" y1="250" x2="1260" y2="250" stroke="#2d3748" stroke-width="1"/>
+
+      <text x="920" y="275" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#64748B">
+        SCIENTIFIC INSIGHTS
+      </text>
+      <text x="920" y="300" font-family="Arial, sans-serif" font-size="11" fill="#94A3B8">
+        • Monitoring ocean temperature changes
+      </text>
+      <text x="920" y="320" font-family="Arial, sans-serif" font-size="11" fill="#94A3B8">
+        • Tracking phytoplankton blooms
+      </text>
+      <text x="920" y="340" font-family="Arial, sans-serif" font-size="11" fill="#94A3B8">
+        • Hurricane formation detection
+      </text>
+    </g>
+  </g>
+
+  <!-- Control Panel (Bottom) -->
+  <g id="controls">
+    <rect x="120" y="770" width="1200" height="80" fill="#0a0e27" opacity="0.9" rx="8"/>
+
+    <!-- Rotation controls -->
+    <circle cx="220" cy="810" r="25" fill="#2d3748"/>
+    <text x="220" y="818" font-family="Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle">←</text>
+
+    <circle cx="280" cy="810" r="25" fill="#2d3748"/>
+    <text x="280" y="818" font-family="Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle">→</text>
+
+    <circle cx="340" cy="810" r="25" fill="#2d3748"/>
+    <text x="340" y="818" font-family="Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle">↑</text>
+
+    <circle cx="400" cy="810" r="25" fill="#2d3748"/>
+    <text x="400" y="818" font-family="Arial, sans-serif" font-size="20" fill="#ffffff" text-anchor="middle">↓</text>
+
+    <!-- Time of day selector -->
+    <text x="500" y="795" font-family="Arial, sans-serif" font-size="10" fill="#64748B">
+      TIME OF DAY
+    </text>
+    <rect x="500" y="805" width="200" height="30" fill="#2d3748" rx="15"/>
+    <rect x="502" y="807" width="96" height="26" fill="#4A90E2" rx="13"/>
+    <text x="550" y="825" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">
+      Day
+    </text>
+    <text x="650" y="825" font-family="Arial, sans-serif" font-size="12" fill="#94A3B8" text-anchor="middle">
+      Night
+    </text>
+
+    <!-- Orbit speed -->
+    <text x="750" y="795" font-family="Arial, sans-serif" font-size="10" fill="#64748B">
+      ORBIT SPEED
+    </text>
+    <rect x="750" y="805" width="180" height="30" fill="#2d3748" rx="4"/>
+    <rect x="753" y="808" width="108" height="24" fill="#4A90E2" rx="2"/>
+    <text x="950" y="825" font-family="Arial, sans-serif" font-size="12" fill="#94A3B8">
+      1x
+    </text>
+
+    <!-- Points of Interest -->
+    <rect x="1000" y="790" width="280" height="40" fill="#4A90E2" rx="20"/>
+    <text x="1140" y="816" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">
+      🗺️ View Points of Interest
+    </text>
+  </g>
+
+  <!-- Side legend for POI -->
+  <g id="legend">
+    <rect x="160" y="140" width="180" height="200" fill="#0a0e27" opacity="0.85" rx="8"/>
+    <text x="180" y="170" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#4A90E2">
+      VISIBLE NOW
+    </text>
+
+    <circle cx="190" cy="200" r="4" fill="#10b981"/>
+    <text x="210" y="205" font-family="Arial, sans-serif" font-size="11" fill="#ffffff">
+      Aurora Borealis
+    </text>
+
+    <circle cx="190" cy="230" r="4" fill="#f59e0b"/>
+    <text x="210" y="235" font-family="Arial, sans-serif" font-size="11" fill="#ffffff">
+      Sahara Desert
+    </text>
+
+    <circle cx="190" cy="260" r="4" fill="#3b82f6"/>
+    <text x="210" y="265" font-family="Arial, sans-serif" font-size="11" fill="#ffffff">
+      Amazon River
+    </text>
+
+    <circle cx="190" cy="290" r="4" fill="#ef4444"/>
+    <text x="210" y="295" font-family="Arial, sans-serif" font-size="11" fill="#ffffff">
+      Hurricane System
+    </text>
+
+    <text x="180" y="325" font-family="Arial, sans-serif" font-size="9" fill="#64748B">
+      Click to navigate
+    </text>
+  </g>
+</svg>

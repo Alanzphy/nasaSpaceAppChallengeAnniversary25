@@ -1,0 +1,79 @@
+<svg width="1440" height="900" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1440" height="900" fill="#0a0e27"/>
+
+  <!-- Stars background -->
+  <circle cx="100" cy="50" r="1" fill="#ffffff" opacity="0.6"/>
+  <circle cx="300" cy="100" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <circle cx="500" cy="80" r="1" fill="#ffffff" opacity="0.5"/>
+  <circle cx="700" cy="120" r="1.2" fill="#ffffff" opacity="0.7"/>
+  <circle cx="900" cy="60" r="1" fill="#ffffff" opacity="0.6"/>
+  <circle cx="1100" cy="90" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <circle cx="1300" cy="110" r="1" fill="#ffffff" opacity="0.5"/>
+
+  <!-- Header/Navigation -->
+  <rect x="0" y="0" width="1440" height="80" fill="#0a0e27" opacity="0.9"/>
+
+  <!-- Logo area -->
+  <rect x="60" y="25" width="40" height="30" fill="none" stroke="#4A90E2" stroke-width="2" rx="4"/>
+  <text x="110" y="47" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#ffffff">
+    ISS EXPERIENCE PORTAL
+  </text>
+
+  <!-- Navigation menu -->
+  <text x="1100" y="47" font-family="Arial, sans-serif" font-size="14" fill="#ffffff" opacity="0.8">About</text>
+  <text x="1180" y="47" font-family="Arial, sans-serif" font-size="14" fill="#ffffff" opacity="0.8">Modules</text>
+  <text x="1270" y="47" font-family="Arial, sans-serif" font-size="14" fill="#ffffff" opacity="0.8">Contact</text>
+
+  <!-- Hero Section -->
+  <!-- Earth visualization (central element) -->
+  <circle cx="720" cy="380" r="180" fill="url(#earthGradient)"/>
+  <defs>
+    <radialGradient id="earthGradient">
+      <stop offset="0%" style="stop-color:#4A90E2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e3a8a;stop-opacity:1" />
+    </radialGradient>
+  </defs>
+
+  <!-- ISS orbit path -->
+  <ellipse cx="720" cy="380" rx="280" ry="220" fill="none" stroke="#4A90E2" stroke-width="1" stroke-dasharray="5,5" opacity="0.4"/>
+
+  <!-- ISS icon -->
+  <g transform="translate(950, 300)">
+    <rect x="0" y="10" width="40" height="8" fill="#E2E8F0"/>
+    <rect x="10" y="0" width="20" height="28" fill="#94A3B8"/>
+    <rect x="-10" y="12" width="15" height="4" fill="#CBD5E1"/>
+    <rect x="35" y="12" width="15" height="4" fill="#CBD5E1"/>
+  </g>
+
+  <!-- Main headline -->
+  <text x="720" y="620" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#ffffff" text-anchor="middle">
+    Experience the ISS Like Never Before
+  </text>
+
+  <!-- Subheadline -->
+  <text x="720" y="660" font-family="Arial, sans-serif" font-size="20" fill="#94A3B8" text-anchor="middle">
+    See the world through the Cupola. Feel weightlessness. Understand the impact.
+  </text>
+
+  <!-- CTA Buttons -->
+  <g id="start-button">
+    <rect x="570" y="700" width="300" height="60" fill="#4A90E2" rx="30"/>
+    <text x="720" y="738" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">
+      Start Experience
+    </text>
+  </g>
+
+  <!-- Secondary CTA -->
+  <g id="learn-button">
+    <rect x="570" y="780" width="300" height="50" fill="none" stroke="#4A90E2" stroke-width="2" rx="25"/>
+    <text x="720" y="812" font-family="Arial, sans-serif" font-size="16" fill="#4A90E2" text-anchor="middle">
+      Learn More
+    </text>
+  </g>
+
+  <!-- Scroll indicator -->
+  <text x="720" y="870" font-family="Arial, sans-serif" font-size="12" fill="#64748B" text-anchor="middle">
+    ↓ Scroll to explore
+  </text>
+</svg>
