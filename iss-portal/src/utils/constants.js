@@ -103,30 +103,6 @@ export async function loadEnhancedPOIs() {
 export const NBL_MISSIONS = [
   {
     id: 1,
-    title: 'Solar Panel Inspection',
-    description: 'Basic training: Locate and inspect the solar panel',
-    objectives: [
-      'Navigate to the Blue Solar Panel',
-      'Press E to complete inspection'
-    ],
-    requiredObjects: ['solar-panel'], // Only need solar panel
-    requireOrder: false,
-    difficulty: 'Beginner'
-  },
-  {
-    id: 2,
-    title: 'Tool Retrieval & Experiment Setup',
-    description: 'Retrieve tools first, then set up the experiment',
-    objectives: [
-      'First: Get the Orange Tool Box',
-      'Then: Collect the Green Experiment Container'
-    ],
-    requiredObjects: ['tool-box', 'experiment'], // Must be in order
-    requireOrder: true,
-    difficulty: 'Intermediate'
-  },
-  {
-    id: 3,
     title: 'Zero-G Physics Experiment',
     description: 'Pick up an object and throw it to observe Newton\'s First Law in microgravity',
     objectives: [
@@ -141,7 +117,7 @@ export const NBL_MISSIONS = [
     isPhysicsDemo: true // Flag para comportamiento especial
   },
   {
-    id: 4,
+    id: 2,
     title: 'Electromagnetic Boots Training',
     description: 'Learn to use electromagnetic boots to control artificial gravity in zero-G environments',
     objectives: [

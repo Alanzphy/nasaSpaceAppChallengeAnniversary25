@@ -131,8 +131,8 @@ export class NBLScene {
     // Pool walls
     this.createWalls();
 
-    // ISS Module mock-up
-    this.createISSModule();
+    // ISS Decoration - Create ambient environment
+    this.createISSDecoration();
 
     // Training objects
     this.createTrainingObjects();
@@ -166,102 +166,287 @@ export class NBLScene {
     this.scene.add(sideWall2);
   }
 
-  createISSModule() {
-    // Main module body
-    const moduleGeometry = new THREE.CylinderGeometry(1.5, 1.5, 8, 16);
-    const moduleMaterial = new THREE.MeshStandardMaterial({
+  createISSDecoration() {
+    // Materials
+    const panelMaterial = new THREE.MeshStandardMaterial({
+      color: 0xaaaaaa,
+      metalness: 0.7,
+      roughness: 0.3
+    });
+
+    const equipmentMaterial = new THREE.MeshStandardMaterial({
+      color: 0x888888,
+      metalness: 0.5,
+      roughness: 0.5
+    });
+
+    const cableMaterial = new THREE.MeshStandardMaterial({
+      color: 0x333333,
+      metalness: 0.2,
+      roughness: 0.8
+    });
+
+    const storageMaterial = new THREE.MeshStandardMaterial({
       color: 0xcccccc,
       metalness: 0.6,
       roughness: 0.4
     });
-    const module = new THREE.Mesh(moduleGeometry, moduleMaterial);
-    module.rotation.z = Math.PI / 2;
-    module.position.set(0, 2, -8);
-    module.castShadow = true;
-    this.scene.add(module);
-    this.objects.push(module);
 
-    // Solar panel (simplified) - Make it more visible
-    const panelGeometry = new THREE.BoxGeometry(6, 0.1, 2);
-    const panelMaterial = new THREE.MeshStandardMaterial({
-      color: 0x2a2a5a,
-      metalness: 0.8,
-      emissive: 0x4a4a9a,
-      emissiveIntensity: 0.3
+    // ========== BACK WALL DECORATIONS ==========
+
+    // Equipment racks on back wall
+    for (let i = 0; i < 3; i++) {
+      const rackGeometry = new THREE.BoxGeometry(1.5, 2, 0.3);
+      const rack = new THREE.Mesh(rackGeometry, equipmentMaterial);
+      rack.position.set(-6 + i * 6, 3, -14.8);
+      this.scene.add(rack);
+
+      // Small boxes inside racks (equipment)
+      for (let j = 0; j < 3; j++) {
+        const boxGeometry = new THREE.BoxGeometry(0.4, 0.5, 0.15);
+        const box = new THREE.Mesh(boxGeometry, storageMaterial);
+        box.position.set(-6 + i * 6 - 0.4 + j * 0.4, 3, -14.7);
+        this.scene.add(box);
+      }
+    }
+
+    // Control panels on back wall
+    const controlPanelGeometry = new THREE.BoxGeometry(2, 1.5, 0.2);
+    const controlPanel1 = new THREE.Mesh(controlPanelGeometry, panelMaterial);
+    controlPanel1.position.set(-4, 5, -14.8);
+    this.scene.add(controlPanel1);
+
+    const controlPanel2 = new THREE.Mesh(controlPanelGeometry, panelMaterial);
+    controlPanel2.position.set(4, 5, -14.8);
+    this.scene.add(controlPanel2);
+
+    // ========== LEFT WALL DECORATIONS ==========
+
+    // Storage lockers on left wall
+    for (let i = 0; i < 4; i++) {
+      const lockerGeometry = new THREE.BoxGeometry(0.3, 1.2, 0.8);
+      const locker = new THREE.Mesh(lockerGeometry, storageMaterial);
+      locker.position.set(-14.8, 1 + i * 1.5, -8 + i * 2);
+      this.scene.add(locker);
+    }
+
+    // Piping/conduits on left wall
+    for (let i = 0; i < 5; i++) {
+      const pipeGeometry = new THREE.CylinderGeometry(0.08, 0.08, 10, 8);
+      const pipe = new THREE.Mesh(pipeGeometry, cableMaterial);
+      pipe.rotation.z = Math.PI / 2;
+      pipe.position.set(-14.7, 2 + i * 0.5, -5);
+      this.scene.add(pipe);
+    }
+
+    // ========== RIGHT WALL DECORATIONS ==========
+
+    // Equipment boxes on right wall
+    const boxSizes = [
+      { w: 0.6, h: 0.8, d: 0.4, y: 2, z: -10 },
+      { w: 0.8, h: 1.0, d: 0.5, y: 3.5, z: -7 },
+      { w: 0.5, h: 0.6, d: 0.3, y: 1.5, z: -4 },
+      { w: 0.7, h: 0.9, d: 0.4, y: 4, z: -1 }
+    ];
+
+    boxSizes.forEach(box => {
+      const geometry = new THREE.BoxGeometry(box.d, box.h, box.w);
+      const mesh = new THREE.Mesh(geometry, equipmentMaterial);
+      mesh.position.set(14.8, box.y, box.z);
+      this.scene.add(mesh);
     });
-    const panel = new THREE.Mesh(panelGeometry, panelMaterial);
-    panel.position.set(0, 4, -8);
-    panel.castShadow = true;
-    panel.userData = { type: 'solar-panel', interactable: true, name: 'Solar Panel' };
-    this.scene.add(panel);
-    this.objects.push(panel);
-    this.interactables.push(panel);
 
-    // Add interaction marker to solar panel
-    this.addInteractionMarker(panel, 0x6a6aff);
+    // Cables running along right wall
+    for (let i = 0; i < 8; i++) {
+      const cableGeometry = new THREE.CylinderGeometry(0.05, 0.05, 12, 6);
+      const cable = new THREE.Mesh(cableGeometry, cableMaterial);
+      cable.rotation.x = Math.PI / 2;
+      cable.position.set(14.7, 1 + Math.random() * 4, 0);
+      this.scene.add(cable);
+    }
 
-    // Handrails
-    this.createHandrails(module);
-  }
+    // ========== FLOATING EQUIPMENT (ambiente zero-G) ==========
 
-  createHandrails(parentModule) {
-    const railGeometry = new THREE.CylinderGeometry(0.05, 0.05, 2, 8);
-    const railMaterial = new THREE.MeshStandardMaterial({
-      color: 0xffcc00,
-      metalness: 0.7
+    // Floating tablets/devices
+    const tabletGeometry = new THREE.BoxGeometry(0.3, 0.4, 0.02);
+    const tabletMaterial = new THREE.MeshStandardMaterial({
+      color: 0x1a1a1a,
+      metalness: 0.8,
+      roughness: 0.2
+    });
+
+    const tablet1 = new THREE.Mesh(tabletGeometry, tabletMaterial);
+    tablet1.position.set(-5, 4, -6);
+    tablet1.rotation.set(0.3, 0.5, 0.2);
+    this.scene.add(tablet1);
+
+    const tablet2 = new THREE.Mesh(tabletGeometry, tabletMaterial);
+    tablet2.position.set(6, 3, -4);
+    tablet2.rotation.set(-0.2, 0.8, -0.3);
+    this.scene.add(tablet2);
+
+    // Floating tools
+    const toolGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.4, 8);
+    const toolMaterial = new THREE.MeshStandardMaterial({
+      color: 0xff6600,
+      metalness: 0.6,
+      roughness: 0.3
     });
 
     for (let i = 0; i < 4; i++) {
-      const rail = new THREE.Mesh(railGeometry, railMaterial);
-      const angle = (i / 4) * Math.PI * 2;
-      rail.position.set(
-        Math.cos(angle) * 1.6,
-        0,
-        Math.sin(angle) * 1.6
+      const tool = new THREE.Mesh(toolGeometry, toolMaterial);
+      tool.position.set(
+        -8 + Math.random() * 16,
+        2 + Math.random() * 3,
+        -10 + Math.random() * 8
       );
-      rail.rotation.z = Math.PI / 2;
-      parentModule.add(rail);
+      tool.rotation.set(
+        Math.random() * Math.PI,
+        Math.random() * Math.PI,
+        Math.random() * Math.PI
+      );
+      this.scene.add(tool);
     }
+
+    // ========== OVERHEAD STRUCTURES ==========
+
+    // Overhead cable trays
+    const trayGeometry = new THREE.BoxGeometry(20, 0.1, 0.4);
+    const trayMaterial = new THREE.MeshStandardMaterial({
+      color: 0x555555,
+      metalness: 0.7,
+      roughness: 0.4
+    });
+
+    const tray1 = new THREE.Mesh(trayGeometry, trayMaterial);
+    tray1.position.set(0, 7, -8);
+    this.scene.add(tray1);
+
+    const tray2 = new THREE.Mesh(trayGeometry, trayMaterial);
+    tray2.position.set(0, 7, -4);
+    this.scene.add(tray2);
+
+    // Hanging equipment modules
+    const moduleGeometry = new THREE.BoxGeometry(1, 0.8, 0.8);
+    const module1 = new THREE.Mesh(moduleGeometry, panelMaterial);
+    module1.position.set(-6, 6.5, -6);
+    this.scene.add(module1);
+
+    const module2 = new THREE.Mesh(moduleGeometry, panelMaterial);
+    module2.position.set(6, 6.5, -6);
+    this.scene.add(module2);
+
+    // ========== FLOOR AREA ==========
+
+    // Floor storage containers
+    const containerGeometry = new THREE.BoxGeometry(1.2, 0.6, 1);
+    const container1 = new THREE.Mesh(containerGeometry, storageMaterial);
+    container1.position.set(-8, 0.3, -10);
+    this.scene.add(container1);
+
+    const container2 = new THREE.Mesh(containerGeometry, storageMaterial);
+    container2.position.set(8, 0.3, -10);
+    this.scene.add(container2);
+
+    // Laptop/screens on floor level
+    const screenGeometry = new THREE.BoxGeometry(0.4, 0.3, 0.02);
+    const screenMaterial = new THREE.MeshStandardMaterial({
+      color: 0x2a2a2a,
+      metalness: 0.8,
+      roughness: 0.2,
+      emissive: 0x1a3a5a,
+      emissiveIntensity: 0.3
+    });
+
+    const screen1 = new THREE.Mesh(screenGeometry, screenMaterial);
+    screen1.position.set(-8, 0.9, -10);
+    screen1.rotation.x = -0.3;
+    this.scene.add(screen1);
+
+    const screen2 = new THREE.Mesh(screenGeometry, screenMaterial);
+    screen2.position.set(8, 0.9, -10);
+    screen2.rotation.x = -0.3;
+    this.scene.add(screen2);
+
+    // ========== CABLES Y CONDUCTOS ==========
+
+    // Cable bundles crisscrossing the space
+    for (let i = 0; i < 12; i++) {
+      const bundleGeometry = new THREE.CylinderGeometry(0.03, 0.03,
+        8 + Math.random() * 6, 6);
+      const bundle = new THREE.Mesh(bundleGeometry, cableMaterial);
+
+      // Random positions and rotations for natural look
+      bundle.position.set(
+        -10 + Math.random() * 20,
+        1 + Math.random() * 5,
+        -12 + Math.random() * 10
+      );
+      bundle.rotation.set(
+        Math.random() * Math.PI / 4,
+        Math.random() * Math.PI / 4,
+        Math.random() * Math.PI
+      );
+      this.scene.add(bundle);
+    }
+
+    console.log('✅ ISS Decoration created - ambient environment ready');
   }
 
   createTrainingObjects() {
-    // Tool box - ORANGE and glowing
-    const boxGeometry = new THREE.BoxGeometry(0.5, 0.3, 0.4);
-    const boxMaterial = new THREE.MeshStandardMaterial({
-      color: 0xff6600,
-      metalness: 0.5,
-      emissive: 0xff3300,
-      emissiveIntensity: 0.5
+    // ========== PLATFORM MATERIALS ==========
+    const platformMaterial = new THREE.MeshStandardMaterial({
+      color: 0x2a4a6a,
+      metalness: 0.7,
+      roughness: 0.3
     });
-    const toolBox = new THREE.Mesh(boxGeometry, boxMaterial);
-    toolBox.position.set(-3, 1, -5);
-    toolBox.castShadow = true;
-    toolBox.userData = { type: 'tool-box', interactable: true, name: 'Tool Box' };
-    this.scene.add(toolBox);
-    this.objects.push(toolBox);
-    this.interactables.push(toolBox);
 
-    // Add glow marker above tool box
-    this.addInteractionMarker(toolBox, 0xff6600);
-
-    // Experiment container - GREEN and glowing
-    const containerGeometry = new THREE.BoxGeometry(0.6, 0.6, 0.6);
-    const containerMaterial = new THREE.MeshStandardMaterial({
-      color: 0x00cc66,
-      metalness: 0.4,
-      emissive: 0x00ff66,
-      emissiveIntensity: 0.5
+    const platformAccentMaterial = new THREE.MeshStandardMaterial({
+      color: 0x4a90e2,
+      metalness: 0.8,
+      roughness: 0.2,
+      emissive: 0x4a90e2,
+      emissiveIntensity: 0.2
     });
-    const container = new THREE.Mesh(containerGeometry, containerMaterial);
-    container.position.set(3, 2, -6);
-    container.castShadow = true;
-    container.userData = { type: 'experiment', interactable: true, name: 'Experiment Container' };
-    this.scene.add(container);
-    this.objects.push(container);
-    this.interactables.push(container);
 
-    // Add glow marker above experiment
-    this.addInteractionMarker(container, 0x00cc66);
+    // ========== PHYSICS BALL PLATFORM (Left side) ==========
+
+    // Main platform base
+    const ballPlatformGeometry = new THREE.CylinderGeometry(0.8, 0.9, 0.15, 32);
+    const ballPlatform = new THREE.Mesh(ballPlatformGeometry, platformMaterial);
+    ballPlatform.position.set(-5, 0.075, -2);
+    ballPlatform.raycast = () => {}; // Disable raycasting
+    this.scene.add(ballPlatform);
+
+    // Platform accent ring (glowing edge)
+    const ballRingGeometry = new THREE.TorusGeometry(0.85, 0.05, 16, 32);
+    const ballRing = new THREE.Mesh(ballRingGeometry, platformAccentMaterial);
+    ballRing.rotation.x = Math.PI / 2;
+    ballRing.position.set(-5, 0.16, -2);
+    ballRing.raycast = () => {}; // Disable raycasting
+    this.scene.add(ballRing);
+
+    // Central pedestal
+    const ballPedestalGeometry = new THREE.CylinderGeometry(0.15, 0.2, 0.6, 16);
+    const ballPedestal = new THREE.Mesh(ballPedestalGeometry, platformMaterial);
+    ballPedestal.position.set(-5, 0.45, -2);
+    ballPedestal.raycast = () => {}; // Disable raycasting
+    this.scene.add(ballPedestal);
+
+    // Label plate on platform
+    const ballLabelGeometry = new THREE.BoxGeometry(1.2, 0.02, 0.2);
+    const ballLabelMaterial = new THREE.MeshStandardMaterial({
+      color: 0x1a1a1a,
+      metalness: 0.9,
+      roughness: 0.1,
+      emissive: 0x9333EA,
+      emissiveIntensity: 0.3
+    });
+    const ballLabel = new THREE.Mesh(ballLabelGeometry, ballLabelMaterial);
+    ballLabel.position.set(-5, 0.17, -1.2);
+    ballLabel.rotation.x = -Math.PI / 2;
+    ballLabel.raycast = () => {}; // Disable raycasting
+    this.scene.add(ballLabel);
 
     // Physics Ball - PURPLE - for zero-G demonstration
     const ballGeometry = new THREE.SphereGeometry(0.25, 32, 32);
@@ -273,7 +458,7 @@ export class NBLScene {
       emissiveIntensity: 0.6
     });
     const physicsBall = new THREE.Mesh(ballGeometry, ballMaterial);
-    physicsBall.position.set(0, 1.5, -3); // Center, floating
+    physicsBall.position.set(-5, 1.0, -2); // On platform
     physicsBall.castShadow = true;
     physicsBall.userData = {
       type: 'physics-ball',
@@ -290,6 +475,45 @@ export class NBLScene {
 
     // Add glow marker above physics ball
     this.addInteractionMarker(physicsBall, 0x9333EA);
+
+    // ========== ELECTROMAGNETIC BOOTS PLATFORM (Right side) ==========
+
+    // Main platform base
+    const bootsPlatformGeometry = new THREE.CylinderGeometry(1.0, 1.1, 0.15, 32);
+    const bootsPlatform = new THREE.Mesh(bootsPlatformGeometry, platformMaterial);
+    bootsPlatform.position.set(5, 0.075, -2);
+    bootsPlatform.raycast = () => {}; // Disable raycasting
+    this.scene.add(bootsPlatform);
+
+    // Platform accent ring (glowing edge)
+    const bootsRingGeometry = new THREE.TorusGeometry(1.05, 0.05, 16, 32);
+    const bootsRing = new THREE.Mesh(bootsRingGeometry, platformAccentMaterial);
+    bootsRing.rotation.x = Math.PI / 2;
+    bootsRing.position.set(5, 0.16, -2);
+    bootsRing.raycast = () => {}; // Disable raycasting
+    this.scene.add(bootsRing);
+
+    // Central display base (low profile to not block boots)
+    const bootsDisplayGeometry = new THREE.BoxGeometry(0.6, 0.15, 0.6);
+    const bootsDisplay = new THREE.Mesh(bootsDisplayGeometry, platformMaterial);
+    bootsDisplay.position.set(5, 0.225, -2);
+    bootsDisplay.raycast = () => {}; // Disable raycasting
+    this.scene.add(bootsDisplay);
+
+    // Label plate on platform
+    const bootsLabelGeometry = new THREE.BoxGeometry(1.4, 0.02, 0.2);
+    const bootsLabelMaterial = new THREE.MeshStandardMaterial({
+      color: 0x1a1a1a,
+      metalness: 0.9,
+      roughness: 0.1,
+      emissive: 0x3066BE,
+      emissiveIntensity: 0.3
+    });
+    const bootsLabel = new THREE.Mesh(bootsLabelGeometry, bootsLabelMaterial);
+    bootsLabel.position.set(5, 0.17, -1.2);
+    bootsLabel.rotation.x = -Math.PI / 2;
+    bootsLabel.raycast = () => {}; // Disable raycasting
+    this.scene.add(bootsLabel);
 
     // Electromagnetic Boots - BLUE/SILVER - for gravity control
     const bootsGroup = new THREE.Group();
@@ -342,8 +566,8 @@ export class NBLScene {
     rightCoil2.position.set(0.1, 0.1, 0);
     bootsGroup.add(rightCoil2);
 
-    // Position the boots in the scene
-    bootsGroup.position.set(-2, 0.5, -8);
+    // Position the boots on the platform (right side) - above the display base
+    bootsGroup.position.set(5, 0.45, -2);
     bootsGroup.castShadow = true;
     bootsGroup.userData = {
       type: 'mag-boots',
@@ -505,8 +729,8 @@ export class NBLScene {
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
 
-    // Raycast against all interactable objects
-    const intersects = raycaster.intersectObjects(this.interactables, false);
+    // Raycast against all interactable objects (recursive to check children)
+    const intersects = raycaster.intersectObjects(this.interactables, true);
 
     console.log('🔍 Raycast results:', {
       totalIntersects: intersects.length,
@@ -522,9 +746,18 @@ export class NBLScene {
     if (intersects.length > 0) {
       const nearest = intersects[0];
       if (nearest.distance < 3) {
-        const object = nearest.object;
-        console.log('✅ Interacting with:', object.userData.type, 'at distance:', nearest.distance.toFixed(2));
-        this.onInteract(object);
+        // Find the interactable object (might be a parent of the intersected mesh)
+        let object = nearest.object;
+        while (object && !object.userData.interactable) {
+          object = object.parent;
+        }
+
+        if (object && object.userData.interactable) {
+          console.log('✅ Interacting with:', object.userData.type, 'at distance:', nearest.distance.toFixed(2));
+          this.onInteract(object);
+        } else {
+          console.log('⚠️ Intersected object has no interactable parent');
+        }
       } else {
         console.log('⚠️ Too far! Distance:', nearest.distance.toFixed(2), 'meters (max: 3m)');
       }
@@ -699,22 +932,32 @@ export class NBLScene {
     if (this.controls && this.controls.isLocked) {
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
-      const intersects = raycaster.intersectObjects(this.interactables, false);
+      const intersects = raycaster.intersectObjects(this.interactables, true);
 
       // Update targeted object
       const previousTarget = this.targetedObject;
       if (intersects.length > 0 && intersects[0].distance < 3) {
-        this.targetedObject = intersects[0].object;
-
-        // Highlight the marker
-        if (this.targetedObject.userData.marker) {
-          this.targetedObject.userData.marker.material.opacity = 1;
-          this.targetedObject.userData.marker.scale.set(1.5, 1.5, 1.5);
+        // Find the interactable object (might be a parent of the intersected mesh)
+        let targetObject = intersects[0].object;
+        while (targetObject && !targetObject.userData.interactable) {
+          targetObject = targetObject.parent;
         }
 
-        // Remove highlight from previous target
-        if (previousTarget && previousTarget !== this.targetedObject && previousTarget.userData.marker) {
-          previousTarget.userData.marker.material.opacity = 0.8;
+        if (targetObject && targetObject.userData.interactable) {
+          this.targetedObject = targetObject;
+
+          // Highlight the marker
+          if (this.targetedObject.userData.marker) {
+            this.targetedObject.userData.marker.material.opacity = 1;
+            this.targetedObject.userData.marker.scale.set(1.5, 1.5, 1.5);
+          }
+
+          // Remove highlight from previous target
+          if (previousTarget && previousTarget !== this.targetedObject && previousTarget.userData.marker) {
+            previousTarget.userData.marker.material.opacity = 0.8;
+          }
+        } else {
+          this.targetedObject = null;
         }
       } else {
         // No target - reset previous highlight
@@ -764,6 +1007,18 @@ export class NBLScene {
         if (this.camera.position.y < 0.5) {
           this.camera.position.y = 0.5;
           this.velocity.y = Math.max(0, this.velocity.y); // Stop downward velocity
+        }
+
+        // Apply "traction" - electromagnetic boots create friction with floor
+        // Higher magnetism = more grip = slower lateral movement (like walking on Earth)
+        // Lower magnetism = less grip = slippery movement (like ice skating in space)
+        const tractionFactor = (this.electromagneticLevel / 100);
+        const frictionDamping = 1 - (tractionFactor * 0.35); // Up to 35% damping at 100%
+
+        // Apply friction only when near floor (boots touching ground)
+        if (this.camera.position.y < 1.0) {
+          this.velocity.x *= Math.pow(frictionDamping, delta * 12);
+          this.velocity.z *= Math.pow(frictionDamping, delta * 12);
         }
       }
 

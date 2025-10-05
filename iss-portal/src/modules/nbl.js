@@ -276,6 +276,15 @@ function initNBLScene() {
       const level = parseInt(e.target.value);
       if (nblScene && nblScene.bootsEquipped) {
         nblScene.electromagneticLevel = level;
+
+        // Update coil glow intensity
+        if (nblScene.magBoots && nblScene.magBoots.userData.coils) {
+          const intensity = (level / 100) * 1.5;
+          nblScene.magBoots.userData.coils.forEach(coil => {
+            coil.material.emissiveIntensity = intensity;
+          });
+        }
+
         updateBootsUI(level);
       }
     });
@@ -318,9 +327,6 @@ function startCrosshairUpdate() {
       const objectName = nblScene.targetedObject.userData.name || objectType;
 
       const colorMap = {
-        'solar-panel': '🔵',
-        'tool-box': '🟠',
-        'experiment': '🟢',
         'physics-ball': '🟣',
         'mag-boots': '🧲'
       };
@@ -388,13 +394,12 @@ function showMissionObjectives(mission) {
   if (existingPanel) existingPanel.remove();
 
   // Build legend based on required objects
-  const requiredObjects = mission.requiredObjects || ['solar-panel', 'tool-box', 'experiment'];
+  const requiredObjects = mission.requiredObjects || [];
   const legendItems = [];
 
   const legendMap = {
-    'solar-panel': { color: 'solar-panel', text: 'Blue = Solar Panel' },
-    'tool-box': { color: 'tool-box', text: 'Orange = Tool Box' },
-    'experiment': { color: 'experiment', text: 'Green = Experiment' }
+    'physics-ball': { color: 'physics-ball', text: 'Purple = Physics Ball' },
+    'mag-boots': { color: 'mag-boots', text: 'Blue = Electromagnetic Boots' }
   };
 
   requiredObjects.forEach(obj => {
@@ -407,13 +412,6 @@ function showMissionObjectives(mission) {
       );
     }
   });
-
-  // Add order hint if required
-  if (mission.requireOrder) {
-    legendItems.push(
-      createElement('div', { className: 'legend-hint' }, '⚠️ Complete objectives in order!')
-    );
-  }
 
   // Create persistent objectives panel
   const panel = createElement('div', {
@@ -435,7 +433,7 @@ function showMissionObjectives(mission) {
             id: `objective-${i}`,
             className: 'objective-item-panel'
           }, [
-            createElement('span', { className: 'objective-checkbox' }, mission.requireOrder ? `${i + 1}.` : '☐'),
+            createElement('span', { className: 'objective-checkbox' }, '☐'),
             createElement('span', { className: 'objective-text' }, obj)
           ])
         )
@@ -460,29 +458,12 @@ function handleInteraction(objectType) {
   }
 
   // Check if this object is required for current mission
-  const requiredObjects = currentMission.requiredObjects || ['solar-panel', 'tool-box', 'experiment'];
+  const requiredObjects = currentMission.requiredObjects || [];
 
   if (!requiredObjects.includes(objectType)) {
     console.log('⚠️ This object is not part of the current mission');
     showNotification('Wrong Object', 'This is not needed for the current mission');
     return;
-  }
-
-  // Check order requirement
-  if (currentMission.requireOrder) {
-    const expectedIndex = missionProgress.length;
-    const expectedObject = requiredObjects[expectedIndex];
-
-    if (objectType !== expectedObject) {
-      const objectNames = {
-        'solar-panel': 'Solar Panel',
-        'tool-box': 'Tool Box',
-        'experiment': 'Experiment'
-      };
-      console.log(`⚠️ Wrong order! Expected: ${expectedObject}, got: ${objectType}`);
-      showNotification('Wrong Order!', `You need to get ${objectNames[expectedObject]} first`);
-      return;
-    }
   }
 
   // Check if already completed
@@ -511,16 +492,10 @@ function markObjectiveComplete(index) {
   if (objectiveEl) {
     objectiveEl.classList.add('completed');
 
-    // Update checkbox/number
+    // Update checkbox
     const checkbox = objectiveEl.querySelector('.objective-checkbox');
     if (checkbox) {
-      // If it's a number (ordered mission), change to checkmark
-      if (currentMission.requireOrder) {
-        checkbox.textContent = '✓';
-      } else {
-        // If it's a checkbox, mark it
-        checkbox.textContent = '☑';
-      }
+      checkbox.textContent = '☑';
       checkbox.style.color = 'var(--success-green)';
     }
 

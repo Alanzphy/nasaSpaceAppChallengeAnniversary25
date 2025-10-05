@@ -661,19 +661,14 @@
   font-weight: bold;
 }
 
-.legend-marker.solar-panel {
-  color: #4a90e2;
-  text-shadow: 0 0 8px #4a90e2;
+.legend-marker.physics-ball {
+  color: #9333EA;
+  text-shadow: 0 0 8px #9333EA;
 }
 
-.legend-marker.tool-box {
-  color: #ff6600;
-  text-shadow: 0 0 8px #ff6600;
-}
-
-.legend-marker.experiment {
-  color: #00cc66;
-  text-shadow: 0 0 8px #00cc66;
+.legend-marker.mag-boots {
+  color: #3066BE;
+  text-shadow: 0 0 8px #3066BE;
 }
 
 .legend-hint {
