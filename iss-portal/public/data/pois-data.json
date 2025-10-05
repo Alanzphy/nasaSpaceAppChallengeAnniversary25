@@ -1,0 +1,100 @@
+{
+  "pois": [
+    {
+      "id": "aurora",
+      "name": "Aurora Borealis",
+      "lat": 66.5,
+      "lng": -45.5,
+      "color": "#10b981",
+      "type": "natural-phenomenon",
+      "description": "The Northern Lights as seen from the ISS cupola. Astronauts witness these spectacular light shows caused by solar particles interacting with Earth's magnetic field.",
+      "imageUrl": "https://images-assets.nasa.gov/image/iss040e027528/iss040e027528~large.jpg",
+      "educational": "Auroras help scientists study Earth's magnetosphere and space weather, protecting satellites and power grids from solar storms.",
+      "nasaSource": "https://images.nasa.gov/details-iss040e027528"
+    },
+    {
+      "id": "sahara",
+      "name": "Sahara Desert",
+      "lat": 23.4,
+      "lng": 25.0,
+      "color": "#f59e0b",
+      "type": "geographical",
+      "description": "The world's largest hot desert, clearly visible from orbit with its distinctive golden dunes and ancient geological formations.",
+      "imageUrl": "https://images-assets.nasa.gov/image/iss063e049888/iss063e049888~large.jpg",
+      "educational": "ISS observations track Saharan dust plumes that fertilize the Amazon rainforest and influence global climate patterns.",
+      "nasaSource": "https://images.nasa.gov/details-iss063e049888"
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon Rainforest",
+      "lat": -3.4,
+      "lng": -62.0,
+      "color": "#10b981",
+      "type": "geographical",
+      "description": "The 'lungs of the Earth' - the Amazon River snakes through the world's largest tropical rainforest, vital for global oxygen production.",
+      "imageUrl": "https://images-assets.nasa.gov/image/iss058e001831/iss058e001831~large.jpg",
+      "educational": "Astronauts monitor deforestation and wildfires, providing critical data for climate change research and conservation efforts.",
+      "nasaSource": "https://images.nasa.gov/details-iss058e001831"
+    },
+    {
+      "id": "nile-delta",
+      "name": "Nile Delta at Night",
+      "lat": 30.5,
+      "lng": 31.2,
+      "color": "#3b82f6",
+      "type": "urban",
+      "description": "The glowing lights of Cairo and the Nile Delta create a stunning nighttime view of human civilization from space.",
+      "imageUrl": "https://images-assets.nasa.gov/image/iss056e201121/iss056e201121~large.jpg",
+      "educational": "Night observations help study urban growth, light pollution, and energy usage patterns across the globe.",
+      "nasaSource": "https://images.nasa.gov/details-iss056e201121"
+    },
+    {
+      "id": "hurricane",
+      "name": "Hurricane Systems",
+      "lat": 15.5,
+      "lng": -145.2,
+      "color": "#ef4444",
+      "type": "weather",
+      "description": "Powerful tropical cyclones photographed from the unique vantage point of the ISS, revealing their massive scale and eye structure.",
+      "imageUrl": "https://images-assets.nasa.gov/image/iss056e162811/iss056e162811~large.jpg",
+      "educational": "ISS imagery helps meteorologists track hurricane development, improving forecasts that save lives and property.",
+      "nasaSource": "https://images.nasa.gov/details-iss056e162811"
+    },
+    {
+      "id": "great-barrier-reef",
+      "name": "Great Barrier Reef",
+      "lat": -18.2,
+      "lng": 147.7,
+      "color": "#06b6d4",
+      "type": "geographical",
+      "description": "The world's largest coral reef system, visible from space as a stunning blue-green ribbon along Australia's coast.",
+      "imageUrl": "https://images-assets.nasa.gov/image/iss059e119250/iss059e119250~large.jpg",
+      "educational": "Astronauts document coral bleaching events caused by warming oceans, contributing to marine conservation research.",
+      "nasaSource": "https://images.nasa.gov/details-iss059e119250"
+    },
+    {
+      "id": "himalayas",
+      "name": "Himalayan Mountains",
+      "lat": 28.0,
+      "lng": 84.0,
+      "color": "#ffffff",
+      "type": "geographical",
+      "description": "The snow-capped 'Roof of the World' including Mount Everest, Earth's highest peaks stretching across South Asia.",
+      "imageUrl": "https://images-assets.nasa.gov/image/iss064e008487/iss064e008487~large.jpg",
+      "educational": "ISS monitors glacial melt in the Himalayas, tracking water resources for billions of people downstream.",
+      "nasaSource": "https://images.nasa.gov/details-iss064e008487"
+    },
+    {
+      "id": "wildfires",
+      "name": "Wildfire Smoke",
+      "lat": 37.0,
+      "lng": -120.0,
+      "color": "#dc2626",
+      "type": "weather",
+      "description": "Massive smoke plumes from wildfires can be seen from the ISS, highlighting the increasing frequency of these climate-driven disasters.",
+      "imageUrl": "https://images-assets.nasa.gov/image/iss063e071500/iss063e071500~large.jpg",
+      "educational": "Space observations help firefighters coordinate responses and scientists study air quality impacts across continents.",
+      "nasaSource": "https://images.nasa.gov/details-iss063e071500"
+    }
+  ]
+}
