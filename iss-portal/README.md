@@ -28,6 +28,37 @@ npm run preview
 
 Visit `http://localhost:5173` to see the app.
 
+## 🌐 Deployment
+
+### Deploy to Netlify
+
+This project is ready to deploy to Netlify with zero configuration:
+
+```bash
+# Option 1: Deploy via Netlify Dashboard
+# 1. Push code to GitHub
+# 2. Go to https://app.netlify.com/
+# 3. Click "Add new site" → "Import from Git"
+# 4. Select repository and configure:
+#    - Base directory: iss-portal
+#    - Build command: npm run build
+#    - Publish directory: iss-portal/dist
+
+# Option 2: Deploy via Netlify CLI
+npm install -g netlify-cli
+netlify login
+netlify init
+netlify deploy --prod
+```
+
+See [`DEPLOYMENT_GUIDE.md`](./DEPLOYMENT_GUIDE.md) for detailed deployment instructions.
+
+The project includes:
+- ✅ `netlify.toml` - Netlify configuration with SPA routing
+- ✅ Optimized build process
+- ✅ Automatic HTTPS and CDN
+- ✅ Cache headers for assets
+
 ## 🛠️ Tech Stack
 
 - **Build Tool**: Vite 7.1.7 (lightning-fast HMR)
@@ -143,28 +174,31 @@ This project demonstrates how ISS observations and research directly benefit lif
 - ✅ Complete CSS design system
 - ✅ Core utilities (router, state, DOM helpers)
 - ✅ Component library (navbar, buttons)
-- ✅ Landing page module
-- 🔄 Cupola Vision module (next)
-- 🔄 NBL Simulator module
-- 🔄 Dashboard module
-- ⏳ API integration
-- ⏳ Three.js Earth scene
-- ⏳ Physics simulation
-- ⏳ Production deployment
+- ✅ Landing page module with 3D Earth background
+- ✅ Cupola Vision module (100%)
+  - ✅ Interactive 3D Earth with NASA textures
+  - ✅ Real-time ISS orbit with 51.6° inclination
+  - ✅ Detailed ISS satellite model
+  - ✅ POI markers (Aurora, Amazon, Sahara, etc.)
+- ✅ NBL Simulator module (100%)
+  - ✅ Zero-G physics simulation
+  - ✅ Space environment with starfield
+  - ✅ Electromagnetic boots with friction
+  - ✅ Interactive training objects
+- ⏳ Dashboard module (planned)
+- ✅ **Production deployment ready**
 
-## 🤝 Contributing
+## 🌟 Recent Updates
 
-This is a hackathon project. Feel free to fork and experiment!
-
-## 📄 License
-
-MIT License - Built for NASA Space Apps Challenge 2025
-
-## 👨‍💻 Author
-
-Built with 💙 during NASA Space Apps Challenge 2025
+### Version 1.0 (October 2025)
+- ✨ Added 3D rotating Earth to landing page hero
+- 🛰️ Implemented realistic ISS orbital mechanics (51.6° inclination)
+- 🎨 Enhanced ISS model with solar panels and antenna
+- 🌌 Transformed NBL to space environment
+- � Fixed ISS orbit animation (now completes full trajectory)
+- 📱 Optimized for production deployment
 
 ---
 
-**Live Demo**: Coming soon!
-**Design Gallery**: See `/design/index.html` for wireframes and mockups
+**Live Demo**: Deploy to see it live!
+**Repository**: https://github.com/Alanzphy/nasaSpaceAppChallengeAnniversary25

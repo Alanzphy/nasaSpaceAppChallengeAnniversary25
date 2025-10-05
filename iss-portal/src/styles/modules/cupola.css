@@ -126,11 +126,29 @@
   justify-content: flex-start;
   width: 100%;
   font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.control-btn .control-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.control-btn .control-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-color);
 }
 
 .control-btn:hover {
   background: var(--color-iss-blue);
   transform: translateX(4px);
+}
+
+.control-btn:hover .control-text {
+  color: var(--text-color);
 }
 
 /* ========================================

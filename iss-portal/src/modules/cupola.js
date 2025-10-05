@@ -84,7 +84,10 @@ function createControlButton(icon, tooltip, onClick) {
   const button = createElement('button', {
     className: 'btn btn-icon control-btn',
     title: tooltip
-  }, icon);
+  }, [
+    createElement('span', { className: 'control-icon' }, icon),
+    createElement('span', { className: 'control-text' }, tooltip)
+  ]);
 
   button.addEventListener('click', onClick);
   return button;
@@ -173,6 +176,24 @@ function initEarthScene() {
   // Create scene
   earthScene = new EarthScene(container);
 
+  // Setup throttled callback for ISS position updates from animation
+  // Update UI every second instead of every frame for performance
+  let lastUpdateTime = 0;
+  earthScene.onISSPositionUpdate = (lat, lng) => {
+    const now = Date.now();
+    if (now - lastUpdateTime < 1000) return; // Throttle to 1 second
+    lastUpdateTime = now;
+
+    // Update info card with current animated position
+    const position = {
+      latitude: lat,
+      longitude: lng,
+      altitude: 408, // ISS average altitude
+      velocity: 7.66 // ISS average speed km/s
+    };
+    updateInfoCard(position);
+  };
+
   // Add ISS orbit
   earthScene.createISSOrbit(408);
 
@@ -194,11 +215,12 @@ function setupISSTracking() {
   // Listen for ISS position updates
   issTracker.on('iss-position', (position) => {
     if (earthScene) {
-      // Update ISS marker position
-      earthScene.updateISSPosition(position.latitude, position.longitude);
+      // ⚠️ DISABLED: Let the animation handle ISS position instead of tracker
+      // The tracker updates every 5 seconds which interrupts smooth orbital animation
+      // earthScene.updateISSPosition(position.latitude, position.longitude);
 
-      // Update info card
-      updateInfoCard(position);
+      // Update info card with tracker data for reference (not used for 3D position)
+      // updateInfoCard(position);
 
       // Update last update indicator
       updateLastUpdateIndicator();
@@ -207,7 +229,7 @@ function setupISSTracking() {
       const isDay = issTracker.isInSunlight(position.latitude, position.longitude);
       earthScene.updateLighting(isDay);
 
-      console.log('📍 ISS updated:', position);
+      console.log('📍 ISS tracker data (not used for animation):', position);
     }
   });
 
@@ -238,7 +260,8 @@ function setupISSTracking() {
   });
 
   // Start tracking (can be commented out until you provide data)
-  issTracker.startTracking(5000); // Update every 5 seconds
+  // ⚠️ DISABLED: Using animated orbit instead of external tracker updates
+  // issTracker.startTracking(5000); // Update every 5 seconds
 
   // Update the "time since update" every second
   setInterval(updateLastUpdateIndicator, 1000);

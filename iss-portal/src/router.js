@@ -6,6 +6,7 @@
 class Router {
   constructor() {
     this.routes = {};
+    this.cleanupHandlers = {}; // Store cleanup functions
     this.currentPath = window.location.pathname;
 
     // Listen to popstate (back/forward buttons)
@@ -21,9 +22,13 @@ class Router {
    * Register a route
    * @param {string} path - Route path
    * @param {Function} handler - Function that renders the view
+   * @param {Function} cleanup - Optional cleanup function
    */
-  on(path, handler) {
+  on(path, handler, cleanup = null) {
     this.routes[path] = handler;
+    if (cleanup) {
+      this.cleanupHandlers[path] = cleanup;
+    }
     return this;
   }
 
@@ -39,6 +44,11 @@ class Router {
     if (!handler) {
       console.error(`No route found for ${path}`);
       return;
+    }
+
+    // Call cleanup handler for current route before leaving
+    if (this.currentPath && this.cleanupHandlers[this.currentPath]) {
+      this.cleanupHandlers[this.currentPath]();
     }
 
     // Update history

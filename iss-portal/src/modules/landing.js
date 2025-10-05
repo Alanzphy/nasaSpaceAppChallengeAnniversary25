@@ -3,10 +3,13 @@
  * Main landing page with hero and modules section
  */
 
+import { HeroEarth } from '../3d/hero-earth.js';
 import { createButton } from '../components/button.js';
 import { createNavbar } from '../components/navbar.js';
 import { ROUTES } from '../router.js';
 import { $, createElement } from '../utils/dom.js';
+
+let heroEarth = null;
 
 export function renderLanding() {
   const app = $('#app');
@@ -15,11 +18,31 @@ export function renderLanding() {
   app.appendChild(createNavbar());
   app.appendChild(createHeroSection());
   app.appendChild(createModulesSection());
+
+  // Initialize 3D Earth background
+  initHeroEarth();
+}
+
+function initHeroEarth() {
+  const earthContainer = document.querySelector('.hero-earth-background');
+  if (earthContainer && !heroEarth) {
+    heroEarth = new HeroEarth(earthContainer);
+  }
+}
+
+export function cleanupLanding() {
+  if (heroEarth) {
+    heroEarth.dispose();
+    heroEarth = null;
+  }
 }
 
 function createHeroSection() {
   return createElement('section', { className: 'landing-hero' }, [
-    // Stars background
+    // 3D Earth background
+    createElement('div', { className: 'hero-earth-background' }),
+
+    // Stars background (for additional depth)
     createStarsBackground(),
 
     // Hero content

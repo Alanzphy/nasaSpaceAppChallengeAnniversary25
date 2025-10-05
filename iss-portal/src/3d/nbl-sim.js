@@ -29,6 +29,7 @@ export class NBLScene {
     this.interactables = [];
     this.heldObject = null; // Object currently held by player
     this.physicsBall = null; // Reference to physics ball
+    this.starfield = null; // Reference to starfield for animation
 
     // Electromagnetic Boots System
     this.magBoots = null; // Reference to boots object
@@ -55,8 +56,73 @@ export class NBLScene {
 
   createScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x1a3a52); // Underwater blue
-    this.scene.fog = new THREE.Fog(0x1a3a52, 10, 50);
+    // Space background instead of underwater blue
+    this.scene.background = new THREE.Color(0x000000); // Black space
+    // Remove fog for space (space doesn't have fog)
+    // this.scene.fog = new THREE.Fog(0x1a3a52, 10, 50);
+
+    // Add starfield
+    this.createStarfield();
+  }
+
+  createStarfield() {
+    // Create a sphere of stars around the scene
+    const starGeometry = new THREE.BufferGeometry();
+    const starCount = 3000;
+    const positions = new Float32Array(starCount * 3);
+    const colors = new Float32Array(starCount * 3);
+
+    for (let i = 0; i < starCount; i++) {
+      // Random position in a large sphere
+      const radius = 80 + Math.random() * 20; // 80-100 units away
+      const theta = Math.random() * Math.PI * 2; // Random angle around Y
+      const phi = Math.acos((Math.random() * 2) - 1); // Random angle from pole
+
+      const x = radius * Math.sin(phi) * Math.cos(theta);
+      const y = radius * Math.sin(phi) * Math.sin(theta);
+      const z = radius * Math.cos(phi);
+
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+
+      // Star colors - mostly white, some blue, yellow
+      const colorChoice = Math.random();
+      if (colorChoice > 0.95) {
+        // Blue stars (5%)
+        colors[i * 3] = 0.7;
+        colors[i * 3 + 1] = 0.8;
+        colors[i * 3 + 2] = 1.0;
+      } else if (colorChoice > 0.90) {
+        // Yellow stars (5%)
+        colors[i * 3] = 1.0;
+        colors[i * 3 + 1] = 0.9;
+        colors[i * 3 + 2] = 0.7;
+      } else {
+        // White stars (90%)
+        const brightness = 0.8 + Math.random() * 0.2;
+        colors[i * 3] = brightness;
+        colors[i * 3 + 1] = brightness;
+        colors[i * 3 + 2] = brightness;
+      }
+    }
+
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const starMaterial = new THREE.PointsMaterial({
+      size: 0.3,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      sizeAttenuation: true
+    });
+
+    const stars = new THREE.Points(starGeometry, starMaterial);
+    this.starfield = stars; // Save reference for animation
+    this.scene.add(stars);
+
+    console.log('✨ Created starfield with', starCount, 'stars');
   }
 
   createCamera() {
@@ -89,12 +155,12 @@ export class NBLScene {
   }
 
   createLights() {
-    // Ambient light (underwater ambient)
-    const ambientLight = new THREE.AmbientLight(0x4a90e2, 0.4);
+    // Ambient light (space ambient - very low)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
     this.scene.add(ambientLight);
 
-    // Directional light (pool lights from above)
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+    // Directional light (sunlight - bright and harsh)
+    const dirLight = new THREE.DirectionalLight(0xfff5e1, 0.8); // Warm sunlight
     dirLight.position.set(5, 10, 5);
     dirLight.castShadow = true;
     dirLight.shadow.camera.near = 0.1;
@@ -105,12 +171,12 @@ export class NBLScene {
     dirLight.shadow.camera.bottom = -10;
     this.scene.add(dirLight);
 
-    // Point lights (underwater lights)
-    const pointLight1 = new THREE.PointLight(0x4a90e2, 1, 20);
+    // Point lights (ISS interior lights - white/blue)
+    const pointLight1 = new THREE.PointLight(0xe6f2ff, 0.6, 20); // Cool white
     pointLight1.position.set(-5, 3, -5);
     this.scene.add(pointLight1);
 
-    const pointLight2 = new THREE.PointLight(0x4a90e2, 1, 20);
+    const pointLight2 = new THREE.PointLight(0xe6f2ff, 0.6, 20); // Cool white
     pointLight2.position.set(5, 3, 5);
     this.scene.add(pointLight2);
   }
@@ -148,22 +214,32 @@ export class NBLScene {
       side: THREE.DoubleSide
     });
 
-    // Back wall
     const wallGeometry = new THREE.PlaneGeometry(30, 15);
+
+    // Back wall (behind player start)
     const backWall = new THREE.Mesh(wallGeometry, wallMaterial);
     backWall.position.set(0, 2.5, -15);
     this.scene.add(backWall);
 
-    // Side walls
+    // Front wall (closes the room)
+    const frontWall = new THREE.Mesh(wallGeometry, wallMaterial);
+    frontWall.rotation.y = Math.PI; // Flip to face inward
+    frontWall.position.set(0, 2.5, 15);
+    this.scene.add(frontWall);
+
+    // Left wall
     const sideWall1 = new THREE.Mesh(wallGeometry, wallMaterial);
     sideWall1.rotation.y = Math.PI / 2;
     sideWall1.position.set(-15, 2.5, 0);
     this.scene.add(sideWall1);
 
+    // Right wall
     const sideWall2 = new THREE.Mesh(wallGeometry, wallMaterial);
     sideWall2.rotation.y = -Math.PI / 2;
     sideWall2.position.set(15, 2.5, 0);
     this.scene.add(sideWall2);
+
+    console.log('🧱 Created 4 walls (no ceiling - open to space)');
   }
 
   createISSDecoration() {
@@ -918,6 +994,12 @@ export class NBLScene {
     const time = performance.now();
     const delta = (time - this.prevTime) / 1000;
     const elapsed = time * 0.001; // Convert to seconds
+
+    // Rotate starfield slowly for dynamic space background
+    if (this.starfield) {
+      this.starfield.rotation.y += 0.00005; // Very slow rotation
+      this.starfield.rotation.x += 0.00002;
+    }
 
     // Animate interaction markers (pulse effect)
     this.interactables.forEach(obj => {
