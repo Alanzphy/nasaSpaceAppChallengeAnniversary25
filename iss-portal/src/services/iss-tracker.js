@@ -8,10 +8,13 @@ import { API } from '../utils/constants.js';
 class ISSTrackerService {
   constructor() {
     this.issPosition = null;
+    this.historicalData = []; // For local ISS data
     this.epicImages = [];
     this.eonetEvents = [];
     this.listeners = new Map();
     this.updateInterval = null;
+    this.lastUpdateTime = null;
+    this.useRealTimeAPI = true; // Toggle between local and real-time
   }
 
   /**
@@ -42,6 +45,9 @@ class ISSTrackerService {
   startTracking(interval = 5000) {
     console.log('🛰️ ISS Tracker started');
 
+    // Load historical data first
+    this.loadLocalData();
+
     // Initial fetch
     this.fetchISSPosition();
 
@@ -49,6 +55,30 @@ class ISSTrackerService {
     this.updateInterval = setInterval(() => {
       this.fetchISSPosition();
     }, interval);
+  }
+
+  /**
+   * Load local ISS data from /public/data/iss-coordinates.json
+   */
+  async loadLocalData() {
+    try {
+      const response = await fetch('/data/iss-coordinates.json');
+      if (!response.ok) {
+        console.warn('⚠️ No local ISS data found, will use API only');
+        return;
+      }
+
+      this.historicalData = await response.json();
+      console.log(`📊 Loaded ${this.historicalData.length} historical ISS positions`);
+
+      // If real-time API is disabled, use the most recent local data
+      if (!this.useRealTimeAPI && this.historicalData.length > 0) {
+        const latest = this.historicalData[this.historicalData.length - 1];
+        this.setISSPosition(latest);
+      }
+    } catch (error) {
+      console.warn('⚠️ Could not load local ISS data:', error.message);
+    }
   }
 
   /**
@@ -63,32 +93,60 @@ class ISSTrackerService {
   }
 
   /**
-   * Fetch current ISS position
-   * READY FOR YOUR DATA: Pass position object { latitude, longitude, timestamp }
+   * Fetch current ISS position from real-time API
+   * Uses wheretheiss.at API (no API key required, updates every 5 seconds)
+   * Falls back to local data if API fails
    */
   async fetchISSPosition() {
+    // If real-time is disabled, use local data
+    if (!this.useRealTimeAPI) {
+      console.log('📊 Using local ISS data (real-time API disabled)');
+      return this.issPosition;
+    }
+
     try {
-      // TODO: Replace with your actual fetch logic
-      const response = await fetch(API.ISS_POSITION);
+      // Use wheretheiss.at API - free, no key needed, updates every ~5 seconds
+      const response = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+
+      if (!response.ok) {
+        throw new Error(`API error: ${response.status}`);
+      }
+
       const data = await response.json();
 
       // Process data
       this.issPosition = {
-        latitude: parseFloat(data.iss_position.latitude),
-        longitude: parseFloat(data.iss_position.longitude),
-        timestamp: data.timestamp,
-        altitude: 408, // km - can be dynamic later
-        velocity: 27600 // km/h
+        latitude: parseFloat(data.latitude),
+        longitude: parseFloat(data.longitude),
+        timestamp: data.timestamp * 1000, // Convert to milliseconds
+        altitude: parseFloat(data.altitude), // km
+        velocity: parseFloat(data.velocity) // km/h
       };
+
+      this.lastUpdateTime = Date.now();
 
       // Emit update event
       this.emit('iss-position', this.issPosition);
 
-      console.log('📍 ISS Position updated:', this.issPosition);
+      console.log('📍 ISS Position updated:', {
+        lat: this.issPosition.latitude.toFixed(2),
+        lng: this.issPosition.longitude.toFixed(2),
+        alt: this.issPosition.altitude.toFixed(1) + ' km',
+        vel: this.issPosition.velocity.toFixed(0) + ' km/h'
+      });
 
       return this.issPosition;
     } catch (error) {
-      console.error('Error fetching ISS position:', error);
+      console.error('❌ Error fetching ISS position from API:', error.message);
+
+      // Fallback to local data if available
+      if (this.historicalData.length > 0) {
+        console.log('🔄 Falling back to local ISS data');
+        const latest = this.historicalData[this.historicalData.length - 1];
+        this.setISSPosition(latest);
+        return this.issPosition;
+      }
+
       return null;
     }
   }
@@ -106,8 +164,47 @@ class ISSTrackerService {
       velocity: position.velocity || 27600
     };
 
+    this.lastUpdateTime = Date.now();
     this.emit('iss-position', this.issPosition);
     console.log('📍 ISS Position set manually:', this.issPosition);
+  }
+
+  /**
+   * Toggle between real-time API and local data
+   * @param {boolean} useRealTime - true for API, false for local data
+   */
+  toggleDataSource(useRealTime = true) {
+    this.useRealTimeAPI = useRealTime;
+    console.log(`🔄 Data source: ${useRealTime ? 'Real-time API' : 'Local data'}`);
+
+    if (!useRealTime && this.historicalData.length > 0) {
+      const latest = this.historicalData[this.historicalData.length - 1];
+      this.setISSPosition(latest);
+    }
+  }
+
+  /**
+   * Get time since last update (for UI display)
+   * @returns {string} - Human readable time string
+   */
+  getTimeSinceUpdate() {
+    if (!this.lastUpdateTime) return 'Never';
+
+    const seconds = Math.floor((Date.now() - this.lastUpdateTime) / 1000);
+
+    if (seconds < 10) return 'Just now';
+    if (seconds < 60) return `${seconds} seconds ago`;
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+
+    return `${Math.floor(seconds / 3600)} hours ago`;
+  }
+
+  /**
+   * Get historical data for trajectory visualization
+   * @returns {Array} - Array of position objects
+   */
+  getHistoricalData() {
+    return this.historicalData;
   }
 
   /**

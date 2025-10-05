@@ -34,7 +34,7 @@ export const EARTH = {
   CLOUDS_TEXTURE_URL: '/textures/earth-clouds.jpg'
 };
 
-// Points of Interest
+// Points of Interest (Default - will be enhanced with data from /public/data/pois-data.json)
 export const POIS = [
   {
     id: 'aurora',
@@ -42,7 +42,9 @@ export const POIS = [
     lat: 66.5,
     lng: -45.5,
     color: '#10b981',
-    type: 'natural-phenomenon'
+    type: 'natural-phenomenon',
+    description: 'The Northern Lights as seen from the ISS cupola.',
+    imageUrl: null
   },
   {
     id: 'sahara',
@@ -50,15 +52,19 @@ export const POIS = [
     lat: 23.4,
     lng: 25.0,
     color: '#f59e0b',
-    type: 'geographical'
+    type: 'geographical',
+    description: 'The world\'s largest hot desert, visible from orbit.',
+    imageUrl: null
   },
   {
     id: 'amazon',
-    name: 'Amazon River',
+    name: 'Amazon Rainforest',
     lat: -3.4,
     lng: -62.0,
-    color: '#3b82f6',
-    type: 'geographical'
+    color: '#10b981',
+    type: 'geographical',
+    description: 'The lungs of the Earth - the Amazon River and rainforest.',
+    imageUrl: null
   },
   {
     id: 'hurricane',
@@ -66,9 +72,32 @@ export const POIS = [
     lat: 15.5,
     lng: -145.2,
     color: '#ef4444',
-    type: 'weather'
+    type: 'weather',
+    description: 'Powerful tropical cyclones from space.',
+    imageUrl: null
   }
 ];
+
+/**
+ * Load enhanced POIs data from JSON file
+ * @returns {Promise<Array>} - Enhanced POIs array
+ */
+export async function loadEnhancedPOIs() {
+  try {
+    const response = await fetch('/data/pois-data.json');
+    if (!response.ok) {
+      console.warn('⚠️ POIs data file not found, using defaults');
+      return POIS;
+    }
+
+    const data = await response.json();
+    console.log(`✅ Loaded ${data.pois.length} enhanced POIs from NASA data`);
+    return data.pois;
+  } catch (error) {
+    console.warn('⚠️ Could not load enhanced POIs:', error.message);
+    return POIS;
+  }
+}
 
 // NBL Missions
 export const NBL_MISSIONS = [
@@ -98,16 +127,33 @@ export const NBL_MISSIONS = [
   },
   {
     id: 3,
-    title: 'Complete Equipment Survey',
-    description: 'Inspect all external equipment (any order)',
+    title: 'Zero-G Physics Experiment',
+    description: 'Pick up an object and throw it to observe Newton\'s First Law in microgravity',
     objectives: [
-      'Inspect the Blue Solar Panel',
-      'Check the Orange Tool Box',
-      'Verify the Green Experiment'
+      'Navigate to the Purple Physics Ball',
+      'Press E to pick up the ball',
+      'Press SPACE to throw it',
+      'Observe how it floats in zero gravity'
     ],
-    requiredObjects: ['solar-panel', 'tool-box', 'experiment'], // All 3, any order
+    requiredObjects: ['physics-ball'], // Special throwable object
     requireOrder: false,
-    difficulty: 'Advanced'
+    difficulty: 'Educational',
+    isPhysicsDemo: true // Flag para comportamiento especial
+  },
+  {
+    id: 4,
+    title: 'Electromagnetic Boots Training',
+    description: 'Learn to use electromagnetic boots to control artificial gravity in zero-G environments',
+    objectives: [
+      'Locate the Electromagnetic Boots (Blue)',
+      'Press E to equip the boots',
+      'Use the slider (Q/R keys) to adjust magnetism',
+      'Experience different gravity levels (0-100%)'
+    ],
+    requiredObjects: ['mag-boots'],
+    requireOrder: false,
+    difficulty: 'Advanced',
+    isMagBootsDemo: true // Flag para sistema electromagnético
   }
 ];
 

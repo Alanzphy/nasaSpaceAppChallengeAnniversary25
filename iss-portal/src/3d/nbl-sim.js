@@ -27,6 +27,14 @@ export class NBLScene {
     this.objects = [];
     this.currentMission = null;
     this.interactables = [];
+    this.heldObject = null; // Object currently held by player
+    this.physicsBall = null; // Reference to physics ball
+
+    // Electromagnetic Boots System
+    this.magBoots = null; // Reference to boots object
+    this.bootsEquipped = false; // Whether boots are equipped
+    this.electromagneticLevel = 0; // 0-100, controls artificial gravity strength
+    this.maxGravityForce = 15; // Maximum downward force when at 100%
 
     this.init();
   }
@@ -254,6 +262,104 @@ export class NBLScene {
 
     // Add glow marker above experiment
     this.addInteractionMarker(container, 0x00cc66);
+
+    // Physics Ball - PURPLE - for zero-G demonstration
+    const ballGeometry = new THREE.SphereGeometry(0.25, 32, 32);
+    const ballMaterial = new THREE.MeshStandardMaterial({
+      color: 0x9333EA, // Purple
+      metalness: 0.3,
+      roughness: 0.4,
+      emissive: 0x9333EA,
+      emissiveIntensity: 0.6
+    });
+    const physicsBall = new THREE.Mesh(ballGeometry, ballMaterial);
+    physicsBall.position.set(0, 1.5, -3); // Center, floating
+    physicsBall.castShadow = true;
+    physicsBall.userData = {
+      type: 'physics-ball',
+      interactable: true,
+      name: 'Physics Ball',
+      isThrowable: true,
+      velocity: new THREE.Vector3(0, 0, 0), // For physics simulation
+      isHeld: false // Tracking if player is holding it
+    };
+    this.scene.add(physicsBall);
+    this.objects.push(physicsBall);
+    this.interactables.push(physicsBall);
+    this.physicsBall = physicsBall; // Store reference
+
+    // Add glow marker above physics ball
+    this.addInteractionMarker(physicsBall, 0x9333EA);
+
+    // Electromagnetic Boots - BLUE/SILVER - for gravity control
+    const bootsGroup = new THREE.Group();
+
+    // Left boot
+    const leftBootGeometry = new THREE.BoxGeometry(0.15, 0.3, 0.25);
+    const bootMaterial = new THREE.MeshStandardMaterial({
+      color: 0x3066BE, // Blue metallic
+      metalness: 0.9,
+      roughness: 0.2,
+      emissive: 0x3066BE,
+      emissiveIntensity: 0.4
+    });
+    const leftBoot = new THREE.Mesh(leftBootGeometry, bootMaterial);
+    leftBoot.position.set(-0.1, 0, 0);
+    bootsGroup.add(leftBoot);
+
+    // Right boot
+    const rightBoot = new THREE.Mesh(leftBootGeometry, bootMaterial);
+    rightBoot.position.set(0.1, 0, 0);
+    bootsGroup.add(rightBoot);
+
+    // Electromagnetic coils (visual effect)
+    const coilGeometry = new THREE.TorusGeometry(0.1, 0.02, 8, 16);
+    const coilMaterial = new THREE.MeshStandardMaterial({
+      color: 0x00FFFF, // Cyan glow
+      emissive: 0x00FFFF,
+      emissiveIntensity: 0.8
+    });
+
+    // Left boot coils
+    const leftCoil1 = new THREE.Mesh(coilGeometry, coilMaterial);
+    leftCoil1.rotation.x = Math.PI / 2;
+    leftCoil1.position.set(-0.1, -0.1, 0);
+    bootsGroup.add(leftCoil1);
+
+    const leftCoil2 = new THREE.Mesh(coilGeometry, coilMaterial);
+    leftCoil2.rotation.x = Math.PI / 2;
+    leftCoil2.position.set(-0.1, 0.1, 0);
+    bootsGroup.add(leftCoil2);
+
+    // Right boot coils
+    const rightCoil1 = new THREE.Mesh(coilGeometry, coilMaterial);
+    rightCoil1.rotation.x = Math.PI / 2;
+    rightCoil1.position.set(0.1, -0.1, 0);
+    bootsGroup.add(rightCoil1);
+
+    const rightCoil2 = new THREE.Mesh(coilGeometry, coilMaterial);
+    rightCoil2.rotation.x = Math.PI / 2;
+    rightCoil2.position.set(0.1, 0.1, 0);
+    bootsGroup.add(rightCoil2);
+
+    // Position the boots in the scene
+    bootsGroup.position.set(-2, 0.5, -8);
+    bootsGroup.castShadow = true;
+    bootsGroup.userData = {
+      type: 'mag-boots',
+      interactable: true,
+      name: 'Electromagnetic Boots',
+      isEquippable: true,
+      isEquipped: false,
+      coils: [leftCoil1, leftCoil2, rightCoil1, rightCoil2] // For animation
+    };
+    this.scene.add(bootsGroup);
+    this.objects.push(bootsGroup);
+    this.interactables.push(bootsGroup);
+    this.magBoots = bootsGroup; // Store reference
+
+    // Add glow marker above boots
+    this.addInteractionMarker(bootsGroup, 0x3066BE);
   }
 
   addInteractionMarker(object, color) {
@@ -337,13 +443,32 @@ export class NBLScene {
         case 'KeyD': this.moveRight = true; break;
         case 'Space':
           event.preventDefault(); // Prevent page scroll
-          this.moveUp = true;
+          // If holding an object, throw it. Otherwise, move up
+          if (this.heldObject) {
+            this.throwObject();
+          } else {
+            this.moveUp = true;
+          }
           break;
         case 'ShiftLeft': this.moveDown = true; break;
         case 'KeyE':
           console.log('⌨️ E key pressed!');
           event.preventDefault();
           this.interact();
+          break;
+        case 'KeyQ':
+          // Decrease electromagnetic level
+          if (this.bootsEquipped) {
+            event.preventDefault();
+            this.adjustElectromagnetism(-5); // Decrease by 5%
+          }
+          break;
+        case 'KeyR':
+          // Increase electromagnetic level
+          if (this.bootsEquipped) {
+            event.preventDefault();
+            this.adjustElectromagnetism(5); // Increase by 5%
+          }
           break;
       }
     };
@@ -354,7 +479,12 @@ export class NBLScene {
         case 'KeyS': this.moveBackward = false; break;
         case 'KeyA': this.moveLeft = false; break;
         case 'KeyD': this.moveRight = false; break;
-        case 'Space': this.moveUp = false; break;
+        case 'Space':
+          // Only stop upward movement if not holding object
+          if (!this.heldObject) {
+            this.moveUp = false;
+          }
+          break;
         case 'ShiftLeft': this.moveDown = false; break;
       }
     };
@@ -404,9 +534,148 @@ export class NBLScene {
   }
 
   onInteract(object) {
-    // Emit interaction event (can be caught by mission system)
+    // Check if object is equippable (mag boots)
+    if (object.userData.isEquippable) {
+      this.equipBoots(object);
+      return;
+    }
+
+    // Check if object is throwable (physics ball)
+    if (object.userData.isThrowable) {
+      if (this.heldObject === object) {
+        // Already holding it, do nothing (use SPACE to throw)
+        console.log('💡 Press SPACE to throw the ball!');
+      } else {
+        // Pick it up
+        this.pickUpObject(object);
+      }
+      return;
+    }
+
+    // Emit interaction event for other objects (mission system)
     if (this.onInteractionCallback) {
       this.onInteractionCallback(object.userData.type);
+    }
+  }
+
+  pickUpObject(object) {
+    this.heldObject = object;
+    object.userData.isHeld = true;
+
+    console.log('🤲 Picked up:', object.userData.name);
+
+    // Visual feedback: make marker glow brighter
+    if (object.userData.marker) {
+      object.userData.marker.material.opacity = 1;
+      object.userData.marker.material.emissiveIntensity = 1;
+    }
+
+    // Emit event to update UI
+    if (this.onInteractionCallback) {
+      this.onInteractionCallback(object.userData.type);
+    }
+  }
+
+  throwObject() {
+    if (!this.heldObject) return;
+
+    const object = this.heldObject;
+    console.log('🚀 Throwing:', object.userData.name);
+
+    // Get camera direction
+    const direction = new THREE.Vector3();
+    this.camera.getWorldDirection(direction);
+
+    // Set throw velocity (simulating push in zero-G)
+    const throwSpeed = 5; // meters per second
+    object.userData.velocity.copy(direction).multiplyScalar(throwSpeed);
+
+    // Add slight rotation for visual effect
+    object.userData.angularVelocity = new THREE.Vector3(
+      (Math.random() - 0.5) * 2,
+      (Math.random() - 0.5) * 2,
+      (Math.random() - 0.5) * 2
+    );
+
+    // Release the object
+    object.userData.isHeld = false;
+    this.heldObject = null;
+
+    // Visual feedback: restore marker
+    if (object.userData.marker) {
+      object.userData.marker.material.opacity = 0.8;
+      object.userData.marker.material.emissiveIntensity = 0.6;
+    }
+
+    console.log('✅ Object released! Velocity:', object.userData.velocity.length().toFixed(2), 'm/s');
+    console.log('🎓 PHYSICS: In zero-G, the ball will continue moving forever (Newton\'s First Law)!');
+  }
+
+  equipBoots(bootsObject) {
+    if (this.bootsEquipped) {
+      // Already equipped, unequip them
+      this.bootsEquipped = false;
+      this.electromagneticLevel = 0;
+      bootsObject.userData.isEquipped = false;
+
+      // Make boots visible again in original position
+      bootsObject.visible = true;
+
+      console.log('👢 Electromagnetic boots unequipped');
+      console.log('🎓 PHYSICS: Back to zero-G! No artificial gravity.');
+
+      // Emit event to hide UI slider
+      if (this.onBootsEquipCallback) {
+        this.onBootsEquipCallback(false, 0);
+      }
+    } else {
+      // Equip boots
+      this.bootsEquipped = true;
+      this.electromagneticLevel = 50; // Start at 50%
+      bootsObject.userData.isEquipped = true;
+
+      // Hide boots from scene (player is wearing them)
+      bootsObject.visible = false;
+
+      console.log('👢 Electromagnetic boots equipped!');
+      console.log('🧲 Electromagnetism at 50% - Use Q/R to adjust');
+      console.log('🎓 PHYSICS: Boots create artificial gravity by magnetic force!');
+
+      // Emit event to show UI slider
+      if (this.onBootsEquipCallback) {
+        this.onBootsEquipCallback(true, this.electromagneticLevel);
+      }
+
+      // Emit interaction for mission system
+      if (this.onInteractionCallback) {
+        this.onInteractionCallback(bootsObject.userData.type);
+      }
+    }
+  }
+
+  adjustElectromagnetism(delta) {
+    if (!this.bootsEquipped) return;
+
+    // Update level (clamp between 0 and 100)
+    this.electromagneticLevel = Math.max(0, Math.min(100, this.electromagneticLevel + delta));
+
+    console.log(`🧲 Electromagnetism: ${this.electromagneticLevel}% (${delta > 0 ? '↑' : '↓'})`);
+
+    // Calculate gravity effect
+    const gravityPercent = (this.electromagneticLevel / 100 * 100).toFixed(0);
+    console.log(`⬇️ Artificial Gravity: ${gravityPercent}% of Earth gravity`);
+
+    // Update coil glow intensity based on electromagnetic level
+    if (this.magBoots && this.magBoots.userData.coils) {
+      const intensity = (this.electromagneticLevel / 100) * 1.5;
+      this.magBoots.userData.coils.forEach(coil => {
+        coil.material.emissiveIntensity = intensity;
+      });
+    }
+
+    // Emit event to update UI
+    if (this.onBootsEquipCallback) {
+      this.onBootsEquipCallback(true, this.electromagneticLevel);
     }
   }
 
@@ -482,6 +751,22 @@ export class NBLScene {
         this.velocity.y += this.direction.y * speed * delta;
       }
 
+      // Apply electromagnetic boots artificial gravity
+      if (this.bootsEquipped && this.electromagneticLevel > 0) {
+        // Calculate downward force based on electromagnetic level
+        // 100% = maxGravityForce (15 m/s²), similar to Earth gravity (9.8 m/s²)
+        const gravityForce = (this.electromagneticLevel / 100) * this.maxGravityForce;
+
+        // Apply downward acceleration (negative Y direction)
+        this.velocity.y -= gravityForce * delta;
+
+        // Prevent sinking through floor when boots are active
+        if (this.camera.position.y < 0.5) {
+          this.camera.position.y = 0.5;
+          this.velocity.y = Math.max(0, this.velocity.y); // Stop downward velocity
+        }
+      }
+
       this.controls.moveRight(-this.velocity.x * delta);
       this.controls.moveForward(-this.velocity.z * delta);
       this.camera.position.y += this.velocity.y * delta;
@@ -490,6 +775,55 @@ export class NBLScene {
       this.camera.position.x = Math.max(-14, Math.min(14, this.camera.position.x));
       this.camera.position.y = Math.max(-4, Math.min(8, this.camera.position.y));
       this.camera.position.z = Math.max(-14, Math.min(14, this.camera.position.z));
+    }
+
+    // Update physics for throwable objects (Zero-G simulation)
+    if (this.physicsBall && this.physicsBall.userData.velocity) {
+      const ball = this.physicsBall;
+
+      // If held, position in front of camera
+      if (this.heldObject === ball) {
+        const offset = new THREE.Vector3(0.5, -0.3, -1); // Right and down, in front
+        const worldOffset = offset.applyQuaternion(this.camera.quaternion);
+        ball.position.copy(this.camera.position).add(worldOffset);
+
+        // Reset velocity when held
+        ball.userData.velocity.set(0, 0, 0);
+      } else {
+        // Free-floating: Apply zero-G physics
+        if (ball.userData.velocity.length() > 0.01) {
+          // Newton's First Law: Object in motion stays in motion
+          ball.position.add(ball.userData.velocity.clone().multiplyScalar(delta));
+
+          // Apply rotation if thrown
+          if (ball.userData.angularVelocity) {
+            ball.rotation.x += ball.userData.angularVelocity.x * delta;
+            ball.rotation.y += ball.userData.angularVelocity.y * delta;
+            ball.rotation.z += ball.userData.angularVelocity.z * delta;
+          }
+
+          // Very slight air resistance (even in "zero-G" there's a tiny bit)
+          const airResistance = 0.98; // 2% reduction per second
+          ball.userData.velocity.multiplyScalar(Math.pow(airResistance, delta));
+
+          // Boundary collision (simple bounce)
+          const bounds = { x: 14, y: 8, z: 14 };
+          const bounceDamping = 0.7; // Lose 30% energy on bounce
+
+          if (Math.abs(ball.position.x) > bounds.x) {
+            ball.userData.velocity.x *= -bounceDamping;
+            ball.position.x = Math.sign(ball.position.x) * bounds.x;
+          }
+          if (ball.position.y < -4 || ball.position.y > bounds.y) {
+            ball.userData.velocity.y *= -bounceDamping;
+            ball.position.y = ball.position.y < -4 ? -4 : bounds.y;
+          }
+          if (Math.abs(ball.position.z) > bounds.z) {
+            ball.userData.velocity.z *= -bounceDamping;
+            ball.position.z = Math.sign(ball.position.z) * bounds.z;
+          }
+        }
+      }
     }
 
     this.prevTime = time;

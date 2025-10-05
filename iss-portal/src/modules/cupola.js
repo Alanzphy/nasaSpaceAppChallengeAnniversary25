@@ -7,10 +7,11 @@ import { EarthScene } from '../3d/earth.js';
 import { createButton } from '../components/button.js';
 import { createNavbar } from '../components/navbar.js';
 import { issTracker } from '../services/iss-tracker.js';
-import { POIS } from '../utils/constants.js';
+import { POIS, loadEnhancedPOIs } from '../utils/constants.js';
 import { $, createElement } from '../utils/dom.js';
 
 let earthScene = null;
+let currentPOIs = POIS; // Will be enhanced with NASA data
 
 export function renderCupola() {
   const app = $('#app');
@@ -19,8 +20,12 @@ export function renderCupola() {
   app.appendChild(createNavbar());
   app.appendChild(createCupolaContainer());
 
-  // Initialize 3D scene after DOM is ready
-  setTimeout(() => {
+  // Initialize 3D scene and load enhanced data
+  setTimeout(async () => {
+    // Load enhanced POIs from NASA data
+    currentPOIs = await loadEnhancedPOIs();
+
+    // Initialize scene with enhanced data
     initEarthScene();
   }, 100);
 }
@@ -91,18 +96,37 @@ function createInfoCard() {
       createElement('span', {}, '🛰️'),
       'Live ISS Status'
     ]),
+
+    // Last update indicator
+    createElement('div', {
+      id: 'iss-update-indicator',
+      className: 'iss-update-indicator'
+    }, [
+      createElement('div', { className: 'update-dot' }),
+      createElement('span', { className: 'update-text' }, 'Connecting...')
+    ]),
+
     createElement('div', { className: 'cupola-stats' }, [
       createElement('div', { className: 'cupola-stat' }, [
         createElement('div', { className: 'cupola-stat-label' }, 'Altitude'),
-        createElement('div', { className: 'cupola-stat-value' }, '408 km')
+        createElement('div', {
+          id: 'iss-altitude',
+          className: 'cupola-stat-value'
+        }, '408 km')
       ]),
       createElement('div', { className: 'cupola-stat' }, [
         createElement('div', { className: 'cupola-stat-label' }, 'Speed'),
-        createElement('div', { className: 'cupola-stat-value' }, '27,600 km/h')
+        createElement('div', {
+          id: 'iss-speed',
+          className: 'cupola-stat-value'
+        }, '27,600 km/h')
       ]),
       createElement('div', { className: 'cupola-stat' }, [
-        createElement('div', { className: 'cupola-stat-label' }, 'Orbit Period'),
-        createElement('div', { className: 'cupola-stat-value' }, '92 min')
+        createElement('div', { className: 'cupola-stat-label' }, 'Location'),
+        createElement('div', {
+          id: 'iss-location',
+          className: 'cupola-stat-value'
+        }, 'Loading...')
       ])
     ])
   ]);
@@ -111,9 +135,10 @@ function createInfoCard() {
 function createPOIPanel() {
   return createElement('div', { className: 'cupola-poi-panel' }, [
     createElement('h3', { className: 'poi-panel-title' }, 'Points of Interest'),
-    createElement('div', { className: 'poi-list' },
-      POIS.map(poi => createPOIItem(poi))
-    )
+    createElement('div', {
+      id: 'poi-list',
+      className: 'poi-list'
+    }, currentPOIs.map(poi => createPOIItem(poi)))
   ]);
 }
 
@@ -151,15 +176,15 @@ function initEarthScene() {
   // Add ISS orbit
   earthScene.createISSOrbit(408);
 
-  // Add POIs
-  POIS.forEach(poi => {
+  // Add POIs (now using enhanced data with NASA images and descriptions)
+  currentPOIs.forEach(poi => {
     earthScene.addPOI(poi.name, poi.lat, poi.lng, getColorForPOI(poi.type));
   });
 
+  console.log(`✅ Earth scene initialized with ${currentPOIs.length} POIs`);
+
   // Setup ISS tracker listeners
   setupISSTracking();
-
-  console.log('✅ Earth scene initialized');
 }
 
 /**
@@ -174,6 +199,9 @@ function setupISSTracking() {
 
       // Update info card
       updateInfoCard(position);
+
+      // Update last update indicator
+      updateLastUpdateIndicator();
 
       // Update lighting based on day/night
       const isDay = issTracker.isInSunlight(position.latitude, position.longitude);
@@ -210,23 +238,58 @@ function setupISSTracking() {
   });
 
   // Start tracking (can be commented out until you provide data)
-  // issTracker.startTracking(5000); // Update every 5 seconds
+  issTracker.startTracking(5000); // Update every 5 seconds
+
+  // Update the "time since update" every second
+  setInterval(updateLastUpdateIndicator, 1000);
+}
+
+/**
+ * Update the "last update" indicator in the UI
+ */
+function updateLastUpdateIndicator() {
+  const indicatorEl = document.querySelector('#iss-update-indicator .update-text');
+  const dotEl = document.querySelector('#iss-update-indicator .update-dot');
+
+  if (!indicatorEl || !dotEl) return;
+
+  const timeSince = issTracker.getTimeSinceUpdate();
+  indicatorEl.textContent = `Updated ${timeSince}`;
+
+  // Add pulse animation when just updated
+  if (timeSince === 'Just now') {
+    dotEl.classList.add('pulse');
+    setTimeout(() => dotEl.classList.remove('pulse'), 1000);
+  }
 }
 
 /**
  * Update info card with latest ISS data
  */
 function updateInfoCard(position) {
-  const altitudeEl = document.querySelector('.cupola-stat-value');
+  const altitudeEl = document.querySelector('#iss-altitude');
+  const speedEl = document.querySelector('#iss-speed');
+  const locationEl = document.querySelector('#iss-location');
+
   const locationName = issTracker.getLocationName(position.latitude, position.longitude);
 
   if (altitudeEl) {
-    // Update first stat (altitude is static, but could show location)
-    const statsEls = document.querySelectorAll('.cupola-stat-value');
-    if (statsEls[0]) statsEls[0].textContent = `${position.altitude} km`;
-    if (statsEls[1]) statsEls[1].textContent = `${position.velocity.toLocaleString()} km/h`;
-    // Could add "Over: [location]" as third stat
+    altitudeEl.textContent = `${position.altitude.toFixed(1)} km`;
   }
+
+  if (speedEl) {
+    speedEl.textContent = `${Math.round(position.velocity).toLocaleString()} km/h`;
+  }
+
+  if (locationEl) {
+    locationEl.textContent = `Over ${locationName}`;
+  }
+
+  console.log('📊 ISS Info updated:', {
+    lat: position.latitude.toFixed(2),
+    lng: position.longitude.toFixed(2),
+    location: locationName
+  });
 }
 
 function getColorForCategory(category) {

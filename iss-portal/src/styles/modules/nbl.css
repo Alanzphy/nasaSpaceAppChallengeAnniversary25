@@ -119,9 +119,32 @@
   box-shadow: 0 0 12px var(--success-green);
 }
 
+/* Holding object state */
+.nbl-crosshair.holding {
+  opacity: 1;
+  animation: crosshair-hold 1s ease-in-out infinite;
+}
+
+.nbl-crosshair.holding::before,
+.nbl-crosshair.holding::after {
+  background: #9333EA;
+  box-shadow: 0 0 20px #9333EA;
+}
+
+.nbl-crosshair.holding .nbl-crosshair-dot {
+  background: #9333EA;
+  box-shadow: 0 0 15px #9333EA;
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
 @keyframes crosshair-pulse {
   0%, 100% { transform: translate(-50%, -50%) scale(1); }
   50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+@keyframes crosshair-hold {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.15); }
 }
 
 /* Interaction Prompt */
@@ -824,6 +847,158 @@
     min-width: 300px;
     max-width: 350px;
   }
+}
+
+/* Electromagnetic Boots Control */
+.mag-boots-control {
+  position: fixed;
+  bottom: var(--space-xl);
+  right: var(--space-xl);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  border: 2px solid #3066BE;
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  min-width: 280px;
+  box-shadow: 0 8px 32px rgba(48, 102, 190, 0.3);
+  transition: all 0.3s ease;
+  z-index: 100;
+}
+
+.mag-boots-control.hidden {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+}
+
+.mag-boots-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: #fff;
+}
+
+.mag-boots-icon {
+  font-size: 1.5rem;
+  animation: mag-pulse 2s ease-in-out infinite;
+}
+
+@keyframes mag-pulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 5px #3066BE);
+  }
+  50% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 15px #3066BE);
+  }
+}
+
+.mag-boots-title {
+  color: #3066BE;
+  text-shadow: 0 0 10px rgba(48, 102, 190, 0.5);
+}
+
+.mag-boots-slider-container {
+  margin-bottom: var(--space-md);
+}
+
+.mag-boots-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-sm);
+  font-size: var(--font-sm);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.mag-boots-value {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: #3066BE;
+  text-shadow: 0 0 10px currentColor;
+  transition: color 0.3s ease;
+}
+
+.mag-boots-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    #888 0%,
+    #3066BE 50%,
+    #10b981 80%,
+    #F29295 100%
+  );
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+}
+
+.mag-boots-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(48, 102, 190, 0.8);
+  cursor: pointer;
+  border: 2px solid #3066BE;
+  transition: all 0.2s ease;
+}
+
+.mag-boots-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 20px rgba(48, 102, 190, 1);
+}
+
+.mag-boots-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(48, 102, 190, 0.8);
+  cursor: pointer;
+  border: 2px solid #3066BE;
+  transition: all 0.2s ease;
+}
+
+.mag-boots-slider::-moz-range-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 20px rgba(48, 102, 190, 1);
+}
+
+.mag-boots-markers {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-xs);
+  font-size: var(--font-xs);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.mag-boots-info {
+  text-align: center;
+  font-size: var(--font-xs);
+  color: rgba(255, 255, 255, 0.6);
+  padding-top: var(--space-sm);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mag-boots-info kbd {
+  background: rgba(48, 102, 190, 0.3);
+  border: 1px solid #3066BE;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: var(--font-xs);
+  color: #3066BE;
+  box-shadow: 0 0 5px rgba(48, 102, 190, 0.3);
 }
 
 @media (max-width: 768px) {

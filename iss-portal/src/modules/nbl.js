@@ -87,6 +87,46 @@ function createUIOverlay() {
     }, [
       createElement('span', { className: 'mission-toggle-icon' }, '📋'),
       createElement('span', { className: 'mission-toggle-text' }, 'Missions')
+    ]),
+
+    // Electromagnetic Boots Control (hidden by default)
+    createElement('div', {
+      id: 'mag-boots-control',
+      className: 'mag-boots-control hidden'
+    }, [
+      createElement('div', { className: 'mag-boots-header' }, [
+        createElement('span', { className: 'mag-boots-icon' }, '🧲'),
+        createElement('span', { className: 'mag-boots-title' }, 'Electromagnetic Boots')
+      ]),
+      createElement('div', { className: 'mag-boots-slider-container' }, [
+        createElement('div', { className: 'mag-boots-label' }, [
+          createElement('span', {}, 'Magnetism Level'),
+          createElement('span', {
+            id: 'mag-boots-value',
+            className: 'mag-boots-value'
+          }, '50%')
+        ]),
+        createElement('input', {
+          type: 'range',
+          id: 'mag-boots-slider',
+          className: 'mag-boots-slider',
+          min: '0',
+          max: '100',
+          value: '50',
+          step: '5'
+        }),
+        createElement('div', { className: 'mag-boots-markers' }, [
+          createElement('span', {}, '0%'),
+          createElement('span', {}, '50%'),
+          createElement('span', {}, '100%')
+        ])
+      ]),
+      createElement('div', { className: 'mag-boots-info' }, [
+        createElement('kbd', {}, 'Q'),
+        ' Decrease | ',
+        createElement('kbd', {}, 'R'),
+        ' Increase'
+      ])
     ])
   ]);
 }
@@ -224,6 +264,23 @@ function initNBLScene() {
     handleInteraction(objectType);
   };
 
+  // Setup boots equip callback
+  nblScene.onBootsEquipCallback = (equipped, level) => {
+    handleBootsEquip(equipped, level);
+  };
+
+  // Setup slider event listener
+  const slider = $('#mag-boots-slider');
+  if (slider) {
+    slider.addEventListener('input', (e) => {
+      const level = parseInt(e.target.value);
+      if (nblScene && nblScene.bootsEquipped) {
+        nblScene.electromagneticLevel = level;
+        updateBootsUI(level);
+      }
+    });
+  }
+
   // Start stats update loop
   startStatsUpdate();
 
@@ -239,9 +296,21 @@ function startCrosshairUpdate() {
     const prompt = $('#nbl-interaction-prompt');
     if (!crosshair || !prompt || !nblScene) return;
 
+    // Check if holding an object
+    if (nblScene.heldObject) {
+      crosshair.classList.add('holding');
+      prompt.classList.add('visible');
+      prompt.innerHTML = `Press <kbd>SPACE</kbd> to throw the <strong>${nblScene.heldObject.userData.name}</strong> 🚀`;
+      prompt.style.color = '#9333EA'; // Purple for physics demo
+      return;
+    }
+
+    prompt.style.color = ''; // Reset color
+
     // Check if player is targeting an interactable object
     if (nblScene.targetedObject) {
       crosshair.classList.add('targeting');
+      crosshair.classList.remove('holding');
       prompt.classList.add('visible');
 
       // Update prompt text with object name and color hint
@@ -251,13 +320,24 @@ function startCrosshairUpdate() {
       const colorMap = {
         'solar-panel': '🔵',
         'tool-box': '🟠',
-        'experiment': '🟢'
+        'experiment': '🟢',
+        'physics-ball': '🟣',
+        'mag-boots': '🧲'
       };
 
       const icon = colorMap[objectType] || '⚪';
-      prompt.innerHTML = `Press <kbd>E</kbd> to interact with ${icon} <strong>${objectName}</strong>`;
+
+      // Special message for physics ball
+      if (objectType === 'physics-ball') {
+        prompt.innerHTML = `Press <kbd>E</kbd> to pick up ${icon} <strong>${objectName}</strong>`;
+      } else if (objectType === 'mag-boots') {
+        prompt.innerHTML = `Press <kbd>E</kbd> to equip ${icon} <strong>${objectName}</strong>`;
+      } else {
+        prompt.innerHTML = `Press <kbd>E</kbd> to interact with ${icon} <strong>${objectName}</strong>`;
+      }
     } else {
       crosshair.classList.remove('targeting');
+      crosshair.classList.remove('holding');
       prompt.classList.remove('visible');
     }
   }, 50); // Update at 20fps for smooth feedback
@@ -526,6 +606,48 @@ function completeMission() {
 
   const container = $('.nbl-module');
   if (container) container.appendChild(overlay);
+}
+
+function handleBootsEquip(equipped, level) {
+  const bootsControl = $('#mag-boots-control');
+  if (!bootsControl) return;
+
+  if (equipped) {
+    // Show the boots control panel
+    bootsControl.classList.remove('hidden');
+    updateBootsUI(level);
+
+    console.log('🧲 Boots UI shown');
+  } else {
+    // Hide the boots control panel
+    bootsControl.classList.add('hidden');
+
+    console.log('🧲 Boots UI hidden');
+  }
+}
+
+function updateBootsUI(level) {
+  const slider = $('#mag-boots-slider');
+  const valueDisplay = $('#mag-boots-value');
+
+  if (slider) {
+    slider.value = level;
+  }
+
+  if (valueDisplay) {
+    valueDisplay.textContent = `${level}%`;
+
+    // Color code based on level
+    if (level === 0) {
+      valueDisplay.style.color = '#888'; // Gray for zero
+    } else if (level < 50) {
+      valueDisplay.style.color = '#3066BE'; // Blue for low
+    } else if (level < 80) {
+      valueDisplay.style.color = '#10b981'; // Green for medium
+    } else {
+      valueDisplay.style.color = '#F29295'; // Pink for high
+    }
+  }
 }
 
 function showNotification(title, message) {
